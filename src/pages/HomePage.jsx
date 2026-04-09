@@ -1,5 +1,12 @@
 import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
+import CategoryHeaderMenu from '../features/categories/components/CategoryHeaderMenu'
+import {
+  selectCategories,
+  selectCategoriesError,
+  selectCategoriesStatus,
+} from '../features/categories/categorySelectors'
+import { fetchCategoriesRequest } from '../features/categories/categorySlice'
 import LatestNewsSection from '../features/news/components/LatestNewsSection'
 import {
   selectLatestNews,
@@ -11,16 +18,28 @@ import { API_BASE_URL } from '../services/httpClient'
 
 export default function HomePage() {
   const dispatch = useDispatch()
+  const categories = useSelector(selectCategories)
+  const categoriesStatus = useSelector(selectCategoriesStatus)
+  const categoriesError = useSelector(selectCategoriesError)
   const latestNews = useSelector(selectLatestNews)
   const latestNewsStatus = useSelector(selectLatestNewsStatus)
   const latestNewsError = useSelector(selectLatestNewsError)
 
   useEffect(() => {
+    dispatch(fetchCategoriesRequest())
     dispatch(fetchLatestNewsRequest())
   }, [dispatch])
 
   return (
     <main className="page-shell">
+      <CategoryHeaderMenu
+        apiBaseUrl={API_BASE_URL}
+        activeCategoryId=""
+        categories={categories}
+        status={categoriesStatus}
+        errorMessage={categoriesError}
+      />
+
       <section className="hero-banner">
         <div className="hero-copy">
           <p className="eyebrow">Trang tin tuc</p>

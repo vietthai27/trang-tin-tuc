@@ -1,3 +1,4 @@
+import { Link as RouterLink } from 'react-router-dom'
 import {
   formatNewsDate,
   getNewsId,
@@ -27,13 +28,17 @@ export default function LatestNewsSection({
   latestNews,
   status,
   errorMessage,
+  headingLabel = 'Top feed',
+  headingTitle = 'Latest news',
+  emptyTitle = 'No news available yet.',
+  emptyDescription = 'The API responded successfully, but it returned no articles.',
 }) {
   return (
     <section className="news-section">
       <div className="section-heading">
         <div>
-          <p className="section-label">Top feed</p>
-          <h2>Latest news</h2>
+          <p className="section-label">{headingLabel}</p>
+          <h2>{headingTitle}</h2>
         </div>
         <span className={`status-badge status-${status}`}>
           {status === 'idle' && 'Ready'}
@@ -57,41 +62,47 @@ export default function LatestNewsSection({
 
       {status === 'success' && latestNews.length === 0 && (
         <div className="state-panel">
-          <h3>No news available yet.</h3>
-          <p>The API responded successfully, but it returned no articles.</p>
+          <h3>{emptyTitle}</h3>
+          <p>{emptyDescription}</p>
         </div>
       )}
 
       {status === 'success' && latestNews.length > 0 && (
         <div className="news-grid">
           {latestNews.map((newsItem, index) => (
-            <article className="news-card" key={getNewsId(newsItem, index)}>
-              <img
-                className="news-image"
-                src={getNewsImage(newsItem)}
-                alt={trimText(newsItem?.title, 'News cover')}
-              />
-              <div className="news-card-body">
-                <div className="news-meta">
-                  <span>
-                    {formatNewsDate(newsItem?.createdAt ?? newsItem?.updatedAt)}
-                  </span>
-                  <span>
+            <RouterLink
+              className="news-card-link"
+              key={getNewsId(newsItem, index)}
+              to={`/news/${getNewsId(newsItem, index)}`}
+            >
+              <article className="news-card">
+                <img
+                  className="news-image"
+                  src={getNewsImage(newsItem)}
+                  alt={trimText(newsItem?.title, 'News cover')}
+                />
+                <div className="news-card-body">
+                  <div className="news-meta">
+                    <span>
+                      {formatNewsDate(newsItem?.createdAt ?? newsItem?.updatedAt)}
+                    </span>
+                    <span>
+                      {trimText(
+                        newsItem?.subCategoryName ?? newsItem?.categoryName,
+                        'Latest update',
+                      )}
+                    </span>
+                  </div>
+                  <h3>{trimText(newsItem?.title, 'Untitled article')}</h3>
+                  <p>
                     {trimText(
-                      newsItem?.subCategoryName ?? newsItem?.categoryName,
-                      'Latest update',
+                      newsItem?.description ?? newsItem?.content,
+                      'No summary is available for this article yet.',
                     )}
-                  </span>
+                  </p>
                 </div>
-                <h3>{trimText(newsItem?.title, 'Untitled article')}</h3>
-                <p>
-                  {trimText(
-                    newsItem?.description ?? newsItem?.content,
-                    'No summary is available for this article yet.',
-                  )}
-                </p>
-              </div>
-            </article>
+              </article>
+            </RouterLink>
           ))}
         </div>
       )}
